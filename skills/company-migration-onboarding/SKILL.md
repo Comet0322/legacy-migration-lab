@@ -1,71 +1,49 @@
 ---
 name: company-migration-onboarding
-description: Adapt Legacy Migration Lab to a first private Delphi-to-C# transaction with a CAT DB snapshot, reviewed Golden traces, GitLab Runner, MCP and a Multica Squad. Use when onboarding company source or designing its acceptance workflow.
+description: Plan or review the first private Delphi-to-C# migration check on a GitLab Windows Runner using a full CAT test restore and a stateful MES transaction mock. Use for company onboarding, environment inspection and acceptance design.
 ---
 
-# Onboard one private transaction
+# Onboard one company transaction
 
-Work from the repository root. Keep the public clone synthetic. Before importing anything, use a separate private repository with an approved remote and restricted artifact store. Confirm rights to source, compiler, schema, test data and model processing. If access is missing, exercise only the synthetic path and identify the missing integration.
+Treat this as a proposed private integration. The [historical Linux lab](../../README.md#historical-linux-lab) demonstrates synthetic replay only. Its case lists, FIFO broker and saved Golden files do not implement this design. Keep company material in approved private systems. Confirm permissions for source, licensing, data, artifacts and model processing before use.
 
-## Establish the proven baseline
+## Inspect once before enabling CI
 
-Run the README acceptance command. Inspect `.lab/accept/gate.json`, `full/diff.json` under the same directory and `fixtures/boundary.jsonl`. The lab supports one query and ordered synchronous sends. The following substitutions require private implementation and validation. The lab has no CAT connector or Delphi compiler distribution.
+1. **Build and launch.** Identify the transaction owner and trace the normal path from startup to completion. Record the Delphi project, units, defines, code page, licensed compiler, driver and library versions, .NET SDK and dependencies. Verify unattended builds and a bounded run on a disposable Windows VM. Configure a fixed entry point or event only if startup requires one. Let the application discover eligible work.
+2. **Restore CAT.** Have the database owner demonstrate a full approved CAT test restore, including procedures, triggers, sequences and permissions. Verify two writable copies start identically or prove reset by writing, restoring and checking data and counters. Existing company DB infrastructure can host the copies. Prevent access to production and protect the restore source from writes.
+3. **Test routing.** Inspect hardcoded DB and TX names, aliases, ports, protocol, TLS certificate names, trust and pinning. In the isolated VM, override DNS or hosts entries for the original Delphi library. Verify actual connections reach only the intended test services with TLS verification intact. Block outbound access to live services and confirm failed test endpoints cannot fall back. If redirection is incompatible, rewrite the connection layer in a test library and verify its wire behavior against approved evidence.
+4. **Check clocks.** Inventory application time reads, database server functions, defaults and triggers. Confirm a boundary test observes the same instant, timezone and precision from both application and SQL. Use isolated clock controls or injectable sources. Never change a shared host clock. Block historical comparisons if a relevant source still reads live time.
+5. **Map ownership.** Trace the first transaction through DB calls, TX requests and later reads. Record which component owns each state change, where it persists, and when it commits or rolls back. Identify observable success, rejection and retry behavior. Document gaps before interpreting agreement.
 
-## Define the private inputs
+## Configure the protected job
 
-1. Record one transaction ID, business owner, source and target Git revisions, procedure version, clock, timezone, input cases and allowed output fields. Inspect `git remote -v` locally before copying. Never include credentials in a URL. Use approved local checkouts and an explicit file list. For a compatible console entry point and single-file target, set DELPHI_ENTRY and CSHARP_ENTRY to the reviewed files in those checkouts.
+These illustrative keys describe a private configuration contract. The public CI does not consume them. Replace placeholders privately. Omit optional keys when unused.
 
-```bash
-install -m 0644 "$DELPHI_ENTRY" examples/simple-transaction/Main.pas
-install -m 0644 "$CSHARP_ENTRY" examples/target/Program.cs
-git diff --stat
+```yaml
+trigger:
+  revision: "<repository-commit-sha>"
+  historical_time: "<optional-ISO-8601-instant>"
+runner:
+  restore_ref: "<approved-full-CAT-test-restore>"
+  db_route: "<original-db-name>:<port>"
+  tx_route: "<original-tx-name>:<port>"
+  entry_or_event: "<optional-fixed-invocation>"
+  tx_model: "<reviewed-first-transaction-version>"
+  resource_group: "<shared-route-or-database-lock>"
 ```
 
-2. For a Delphi project, preserve the .dpr, units, defines, code page, framework and dependency versions in private storage. Extract a console adapter for the transaction. Change `testing/runner.py` build and execute paths for a licensed Windows runner if FPC Delphi mode is incompatible. Replace Linux FIFO isolation with an equivalent isolated transport before using that runner. For multi-file .NET change `libraries/csharp/Probe.csproj`, source staging, `testing/isolated.py` and `testing/harness.py` target_info to bind every input. Check compiler and runtime hashes in versions.
-3. Map the real procedure and transaction codes in `knowledge-base/api-mapping.json`. Replace public.list_due(batch, at_time) and HoldItem/ReleaseItem(item_id, reason) with exact IN, OUT, return and error semantics. Document NULL versus empty, decimal precision, encoding, row order, time boundaries, retries and state. Update `libraries/pascal/Warehouse.pas`, `libraries/csharp/Warehouse.cs`, `testing/artifacts.py` FULL, QUICK, TX, fixture and snapshot_info, `testing/broker.py` dispatch and `testing/harness.py` validate_trace together. Reject unmapped calls. Implement a resettable state model before claiming write or rollback equivalence.
-4. Replace both `examples/simple-transaction/db/migrations/001.sql` and `examples/target/db/migrations/001.sql` with reviewed versions. Adapt `synthetic-data/seed.sql` for disposable masked test data only. Update test assumptions in `testing/accept.py`, including expected IDs, reference SQL and negative controls. Commit reviewed inputs privately before capture.
+Keep runner settings under protected control. Bind both builds to resolved revisions and record toolchain versions. Use a protected Windows Runner with isolated execution, test-only identities and restricted artifact retention. Keep restore credentials and CI control tokens outside application processes. Serialize the entire prepare-through-cleanup interval for shared routing or databases, including across projects sharing those resources.
 
-## Put CAT behind the private mock
+## Run both sides for every revision
 
-A dedicated private capture job alone may read an approved CAT test replica. Use a restricted read-only identity, procedure allowlist, statement timeout and consistent snapshot. Inspect procedures for side effects before execution. Route writing procedures to a disposable clone. Never run the lab seed or migration on CAT.
+1. Resolve a single clock value for both runs, using the requested historical instant when supplied. Record the invocation and time policy. No human or agent chooses cases, rows or batches per run. Do not extract a subset. Run the normal queries on the full writable test copy.
+2. Initialize a job-scoped stateful TX mock. Derive known starting values from CAT where the mapping is established. For missing MES-owned state use an approved MES test export, specification or interaction evidence. Label any explicit synthetic assumption and limit the conclusion accordingly. If required state is still unknown, stop and report it.
+3. Implement only the first transaction's observed semantics. Validate requests and model responses, errors and transitions so later calls see the correct state. Write to CAT only where the real service owns that write. Leave application writes to the application. Fail on unknown TX even if the caller ignores the error.
+4. Run legacy Delphi and capture a new baseline from independent DB and TX observers. Reset the database, mock and clocks or switch to separately initialized identical writable copies. Verify the starting state before running C# with the same invocation and time. Never feed the candidate the legacy end state or reuse a previous job's baseline.
+5. Compare the complete interleaved sequence of DB and TX requests, parameters, returned rows in order, responses, errors and transaction boundaries. Check downstream decisions, exit status and affected final DB and mock state. Report the first mismatch and retain the full sanitized diff. Treat incomplete observation as inconclusive.
 
-Replace the Compose invocation in `testing/artifacts.py` capture and the four CALLs in `synthetic-data/capture.sql` with the approved driver and parameterized calls. Verify database version, privileges, isolation and procedure source. Mask identifiers consistently before persistence. Preserve relationships and boundary cases. Bind the manifest to schema, SQL, source revision, case hashes, masking version and fixed clock. Keep raw extracts out of logs and artifacts. Close the connection and revoke capture access before replay. Both programs receive only the per-case mock endpoint. Test that unknown requests fail and that neither runtime can reach CAT.
+## Verify coverage and hand off
 
-## Regenerate and approve Golden
-
-The commands below use the lab CLI after the private adapters are implemented. For synthetic capture alone, start Compose and load seed and Legacy SQL as in `testing/accept.py` database first. Set PRIVATE_RUNS to a restricted directory outside Git. Run in Bash.
-
-```bash
-set -euo pipefail
-umask 077
-run=$(mktemp -d "${PRIVATE_RUNS:?}/migration.XXXXXXXX")
-./migration-test capture --out "$run/snapshot"
-sid=$(sha256sum "$run/snapshot/snapshot.json" | cut -d' ' -f1)
-base=(--snapshot "$run/snapshot" --snapshot-id "$sid")
-for pass in first repeat; do
-  ./migration-test baseline "${base[@]}" --out "$run/$pass"
-done
-cmp "$run/first/golden.json" "$run/repeat/golden.json"
-sha256sum "$run/first/golden.json"
-```
-
-Inspect trace.jsonl, exit.json, raw.log and summary.json per run. Have an independent reviewer and business owner reconcile the Legacy traces to source, mappings and masked inputs. Record approval, hashes, toolchain and revisions in protected storage. Promote an immutable snapshot and Golden together. Never refresh expectations from the target or automatically accept changed outputs. On drift, stop and review a new version.
-
-## Wire private delivery and verify
-
-- Configure a dedicated protected GitLab Runner. Start with `.gitlab-ci.yml` for trusted synthetic tests. Separate protected baseline, verify, SQL and delivery jobs in central CI. Keep candidate code away from runner credentials, host Docker access and central configuration. Use an isolated executor for untrusted builds. Fetch only the reviewed SHA. Restrict artifact access and retention.
-- Configure masked protected file variables such as CAT_DSN_FILE only for capture, GITLAB_TOKEN_FILE for the gateway and separate MCP_TOKEN_FILE values per role. These are suggested adapter inputs. Read file contents inside the authorized process, disable shell tracing and rotate after exposure. Never send tokens, raw rows or unapproved source to model providers.
-- Test `python gateway/smoke.py` in the MCP environment. Extend `gateway/server.py` privately with authenticated transport, server-side project and ref allowlists, per-role authorization and audit logs. Use `squad/squad.md` and `squad/roles/` as Multica instructions. Bind each role to its own identity and workspace. Replace example paths and roster links. Deny a Builder review request and a Reviewer push in staging before enabling writes.
-- Leader pins inputs. PM writes the spec. Reviewer performs Gate A against source, traces and unknowns. Return omissions to PM and require a fresh verdict before Builder starts. Supply APPROVED_SNAPSHOT and APPROVED_GOLDEN from the protected approval record in the same shell.
-
-```bash
-test "$sid" = "${APPROVED_SNAPSHOT:?}"
-for suite in quick full; do
-  ./migration-test run "${base[@]}" --golden "$run/first" \
-    --baseline-id "${APPROVED_GOLDEN:?}" --target examples/target \
-    --suite "$suite" --out "$run/$suite"
-done
-cat "$run/full/diff.json" "$run/full/junit.xml"
-```
-
-Require the complete expected case count, empty diff, passing JUnit and ordered calls for the first transaction. Apply target SQL from that same SHA to a fresh isolated database and compare every procedure result with the pinned snapshot. Prove a missing call fails. Reviewer records Gate B on code, SQL, report, spec and head. Leader independently rechecks the open MR, unchanged base and head, both approvals and successful jobs. Reject stale evidence. Report gaps and stop before merge unless separately authorized.
+- Record eligible work and completed transaction counts. Report matching idle runs as zero work without transaction coverage. Require a covered state-changing path before claiming equivalence. On a fresh reset, deliberately suppress a state-changing candidate TX and require a failing comparison identifying the omission. Check the downstream and final-state differences expected from that transition.
+- Return a manifest with revisions, restore identity, clock, invocation, routes, model version and assumptions, plus sanitized traces, state deltas, coverage, negative-control result, JUnit and diff as restricted GitLab artifacts. Publish diagnostic evidence on failure too. Remove temporary routes, writable copies and mock state even on failure. No new central data store is required.
+- In one shared Multica sandbox, PM writes the specification to a local file. Reviewer checks it against source and ownership evidence before Builder starts. Builder hands off the revision and artifact links through Multica. Reviewer checks the matching revision and coverage, then Leader records the decision. Use local files and Multica for handoffs. MCP is optional for external tools only. Keep secrets and raw company records out of prompts and logs. Stop before merge or deployment unless separately authorized.
