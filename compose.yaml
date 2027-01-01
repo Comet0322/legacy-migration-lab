@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    pull_policy: never
+    network_mode: none
+    environment:
+      POSTGRES_DB: warehouse
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+    command: ["postgres", "-c", "listen_addresses="]
+    tmpfs:
+      - /var/lib/postgresql/data:size=256m
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(cat /proc/1/comm)\" = postgres && pg_isready -U postgres -d warehouse"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

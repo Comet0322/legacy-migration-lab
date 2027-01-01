@@ -1,0 +1,2 @@
+{ "case_id" : "normal", "sequence" : 1, "kind" : "query", "name" : "public.list_due", "parameters" : { "batch" : "normal", "at_time" : "2025-01-01T00:00:00Z" }, "response" : [{ "bin" : "A", "due" : "2024-12-31T23:59:59Z", "held" : false, "item_id" : 42 }] }
+{ "case_id" : "normal", "sequence" : 2, "kind" : "tx", "name" : "HoldItem", "parameters" : { "item_id" : 42, "reason" : "due" }, "response" : { "success" : true } }

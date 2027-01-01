@@ -1,0 +1,4 @@
+[{"bin": "A", "due": "2024-12-31T23:59:59Z", "held": false, "item_id": 42}]
+[]
+[{"bin": null, "due": "2025-01-01T00:00:00Z", "held": false, "item_id": 44}]
+[{"bin": null, "due": "2024-12-31T12:00:00Z", "held": false, "item_id": 45}, {"bin": "C", "due": "2024-12-31T13:00:00Z", "held": false, "item_id": 47}, {"bin": "B", "due": "2024-12-30T00:00:00Z", "held": true, "item_id": 49}]

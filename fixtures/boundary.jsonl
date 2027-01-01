@@ -1,0 +1,2 @@
+{ "case_id" : "boundary", "sequence" : 1, "kind" : "query", "name" : "public.list_due", "parameters" : { "batch" : "boundary", "at_time" : "2025-01-01T00:00:00Z" }, "response" : [{ "bin" : null, "due" : "2025-01-01T00:00:00Z", "held" : false, "item_id" : 44 }] }
+{ "case_id" : "boundary", "sequence" : 2, "kind" : "tx", "name" : "HoldItem", "parameters" : { "item_id" : 44, "reason" : "unplaced" }, "response" : { "success" : true } }

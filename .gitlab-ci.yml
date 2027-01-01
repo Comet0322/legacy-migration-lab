@@ -1,0 +1,21 @@
+# Dedicated, trusted Linux shell runner with local Docker and preloaded image.
+workflow:
+  rules:
+    - if: '$CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "web"'
+variables:
+  GIT_DEPTH: "0"
+  GIT_STRATEGY: clone
+synthetic-acceptance:
+  tags: [migration-lab]
+  timeout: 15m
+  script:
+    - python3 testing/accept.py .lab/accept
+  artifacts:
+    when: always
+    expire_in: 2 days
+    paths:
+      - .lab/accept/gate.json
+      - .lab/accept/full/diff.json
+      - .lab/accept/target-sql.json
+    reports:
+      junit: .lab/accept/full/junit.xml

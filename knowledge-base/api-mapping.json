@@ -1,0 +1,25 @@
+{
+  "version":"1",
+  "state":"stateless, synchronous, strict call order, one query then zero or more independent TX",
+  "errors":"Exception / InvalidOperationException on unknown key, missing response or mismatched IN parameters. No fallback.",
+  "limits":"ASCII identifiers and UTC whole seconds only. No writes, rollback, response-dependent behavior or state updates.",
+  "apis":[
+    {
+      "id":"public.list_due",
+      "pascal":"TWarehouse.Query(Name, Batch, AtTime: string): TJSONArray",
+      "csharp":"IWarehouse.Query(string name, string batch, string atTime): JsonElement",
+      "in":"name exact case, batch exact non-null text, at_time non-null YYYY-MM-DDTHH:mm:ssZ",
+      "out":"items jsonb array ordered by item_id int32 ascending, held bool, bin text or null, due UTC inclusive. No rows gives [].",
+      "example":"Query('public.list_due','normal','2025-01-01T00:00:00Z')"
+    },
+    {
+      "id":"Send",
+      "names":["HoldItem","ReleaseItem"],
+      "pascal":"TWarehouse.Send(Name: string; ItemId: Integer; Reason: string): Boolean",
+      "csharp":"IWarehouse.Send(string name, int itemId, string reason): bool",
+      "in":"name exact, item_id int32, reason text, all required",
+      "out":"fixed success bool per name, emits trace only",
+      "example":"Send('HoldItem',42,'due')"
+    }
+  ]
+}

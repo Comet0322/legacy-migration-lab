@@ -1,0 +1,4 @@
+{ "case_id" : "multi", "sequence" : 1, "kind" : "query", "name" : "public.list_due", "parameters" : { "batch" : "multi", "at_time" : "2025-01-01T00:00:00Z" }, "response" : [{ "bin" : null, "due" : "2024-12-31T12:00:00Z", "held" : false, "item_id" : 45 }, { "bin" : "C", "due" : "2024-12-31T13:00:00Z", "held" : false, "item_id" : 47 }, { "bin" : "B", "due" : "2024-12-30T00:00:00Z", "held" : true, "item_id" : 49 }] }
+{ "case_id" : "multi", "sequence" : 2, "kind" : "tx", "name" : "HoldItem", "parameters" : { "item_id" : 45, "reason" : "unplaced" }, "response" : { "success" : true } }
+{ "case_id" : "multi", "sequence" : 3, "kind" : "tx", "name" : "HoldItem", "parameters" : { "item_id" : 47, "reason" : "due" }, "response" : { "success" : true } }
+{ "case_id" : "multi", "sequence" : 4, "kind" : "tx", "name" : "ReleaseItem", "parameters" : { "item_id" : 49, "reason" : "placed" }, "response" : { "success" : true } }
